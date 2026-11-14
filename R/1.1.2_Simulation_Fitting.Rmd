@@ -12,7 +12,7 @@ Outputs, read by `1.2_Simulation_Analysis.Rmd`:
 - `simulation_results_metadata.parquet`: one row per observation, with the flags from each method
 - `simulation_diagnostics.parquet`: one row per fit, with convergence, degeneracy and parameter estimates
 
-The provided output files are the ones used in the paper. Rerunning this file overwrites them.
+The provided output files are the ones used in the paper. A full rerun overwrites them; a toy run (`toy = TRUE`) saves to `*_toy` files instead.
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(warning = FALSE, message = FALSE)
@@ -25,18 +25,21 @@ library(purrr)
 library(arrow)
 library(cellWise)
 library(rrobot)
+library(here)
 
-data_dir <- "data"
+toy <- FALSE
+sfx <- if (toy) "_toy" else ""
+data_dir <- here("data")
 ```
 
 ## Settings
 
 The paper uses all 1,000 simulations, all distributions, contamination levels and iForest thresholds.
-For a smaller run, shorten any of the first four settings.
+`toy = TRUE` fits 2 simulations. For other subsets, shorten any of the first four settings.
 Fits are saved in batches of `batch_size` simulations, and finished batches are skipped on rerun, so clear `batch_dir` after changing the settings.
 
 ```{r}
-n_sims        <- 1000
+n_sims        <- if (toy) 2 else 1000
 distributions <- c("df_normal", "df_T", "df_laplace", "df_gamma", "df_chisq", "df_weibull")
 percentages   <- c("1%", "5%", "10%", "20%", "30%")
 thr_iso_grid  <- c(0.5, 0.55, 0.6)   # iForest+ score thresholds (the paper uses 0.6)
@@ -50,7 +53,7 @@ degen_max_abs_z <- 20
 degen_min_frac  <- 0.01
 
 batch_size <- 50
-batch_dir  <- file.path(data_dir, "batches")
+batch_dir  <- file.path(data_dir, paste0("batches", sfx))
 ```
 
 ## Data
@@ -310,8 +313,8 @@ df_diag <- map_dfr(batches, function(b) {
 }) %>%
   mutate(warning_class = sapply(error_msg, classify_warning))
 
-write_parquet(df_flagged, file.path(data_dir, "simulation_results_metadata.parquet"))
-write_parquet(df_diag,    file.path(data_dir, "simulation_diagnostics.parquet"))
+write_parquet(df_flagged, file.path(data_dir, paste0("simulation_results_metadata", sfx, ".parquet")))
+write_parquet(df_diag,    file.path(data_dir, paste0("simulation_diagnostics", sfx, ".parquet")))
 
 cat("flag rows:", nrow(df_flagged), " diagnostic rows:", nrow(df_diag), "\n")
 ```

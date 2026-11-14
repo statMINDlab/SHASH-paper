@@ -9,3 +9,7 @@
 *.html
 data/rewml_w2_n*.parquet
 data/robust_estimators_by_sim.parquet
+data/robust_estimators_by_sim*.parquet
+data/*_toy.parquet
+data/batches*/
+plots_toy/

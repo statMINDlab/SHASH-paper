@@ -19,18 +19,22 @@ library(vsgoftest)
 library(gamlss)
 library(arrow)
 library(rrobot)
+library(here)
 ```
 
 ## Settings
 
 The paper uses `nsim = 1000` with all distributions and contamination levels.
 This file shows how the data were generated; rerunning it will not reproduce the exact `rawdata_simulations.parquet` used in the paper, which is provided and read by the later files.
-For a smaller run, lower `nsim` or shorten `distributions` / `percentages`.
+`toy = TRUE` makes a small run (2 simulations) and saves it as `rawdata_simulations_toy.parquet`, leaving the provided file alone.
+For other subsets, shorten `distributions` or `percentages`.
 
 ```{r}
-data_dir <- "data"
+toy <- FALSE
+sfx <- if (toy) "_toy" else ""
+data_dir <- here("data")
 
-nsim          <- 1000
+nsim          <- if (toy) 2 else 1000
 distributions <- c("df_T", "df_laplace", "df_normal", "df_gamma", "df_chisq", "df_weibull")
 percentages   <- c("1%", "5%", "10%", "20%", "30%")
 
@@ -141,6 +145,6 @@ df_results <- map_dfr(seq_len(nsim), generate_sim) %>%
   unnest(c(original_values, outlier_infused_values, true_outliers)) %>%   # one row per observation
   relocate(percentage, .before = threshold)
 
-write_parquet(df_results, file.path(data_dir, "rawdata_simulations.parquet"))
+write_parquet(df_results, file.path(data_dir, paste0("rawdata_simulations", sfx, ".parquet")))
 df_results
 ```

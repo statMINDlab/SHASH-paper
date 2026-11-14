@@ -21,9 +21,11 @@ library(ggplot2)
 library(arrow)
 library(robustbase)
 library(cowplot)
+library(here)
 
-plot_dir <- "plots"
-data_dir <- "data"
+toy <- FALSE
+plot_dir <- here(if (toy) "plots_toy" else "plots")
+data_dir <- here("data")
 
 out_dir <- file.path(plot_dir, "thr3", "Miscellaneous")
 dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
@@ -31,12 +33,13 @@ dir.create(out_dir, showWarnings = FALSE, recursive = TRUE)
 
 ## Settings
 
-The paper uses all 1,000 simulations. The estimates are saved to `est_file` and reused on later runs, so delete that file after changing `n_sims`.
+The paper uses all 1,000 simulations. `toy = TRUE` uses 2 and saves the figures to `plots_toy/`.
+The estimates are saved to `est_file`, named by the number of simulations, and reused on later runs.
 
 ```{r}
-n_sims   <- 1000
+n_sims   <- if (toy) 2 else 1000
 pct_all  <- c("0%", "1%", "5%", "10%", "20%")
-est_file <- file.path(data_dir, "robust_estimators_by_sim.parquet")
+est_file <- file.path(data_dir, paste0("robust_estimators_by_sim_n", n_sims, ".parquet"))
 ```
 
 ## Data

@@ -26,28 +26,32 @@ library(tidyr)
 library(arrow)
 library(ggplot2)
 library(rrobot)
+library(here)
 
-plot_dir <- "../plots"
-data_dir <- "../data"
+toy <- FALSE
+sfx <- if (toy) "_toy" else ""
+plot_dir <- here(if (toy) "plots_toy" else "plots")
+data_dir <- here("data")
 ```
 
 ## Settings
 
-`run_fits = FALSE` reads the provided fitted results, which are the ones used in the paper.
-`run_fits = TRUE` refits from `rawdata_simulations.parquet` and overwrites them; for a smaller run, shorten `n_sims`, `distributions` or `percentages`.
+By default the file reads the provided fitted results, which are the ones used in the paper.
+`toy = TRUE` refits 2 simulations from `rawdata_simulations.parquet`, saves them to `*_toy` files and the figures to `plots_toy/`.
+`run_fits = TRUE` with `toy = FALSE` refits everything and overwrites the provided results; shorten `n_sims`, `distributions` or `percentages` for other subsets.
 
 ```{r}
-run_fits <- FALSE
+run_fits <- toy
 
-n_sims        <- 1000
+n_sims        <- if (toy) 2 else 1000
 distributions <- c("df_normal", "df_T", "df_laplace", "df_gamma", "df_chisq", "df_weibull")
 percentages   <- c("1%", "5%", "10%", "20%", "30%")
 
 thr_iso  <- 0.6
 iso_seed <- 1
 
-results_file <- file.path(data_dir, "simulation_results_new_1000_thr1_3.parquet")
-diag_file    <- file.path(data_dir, "simulation_diagnostics_new_thr1_3.parquet")
+results_file <- file.path(data_dir, paste0("simulation_results_new_1000_thr1_3", sfx, ".parquet"))
+diag_file    <- file.path(data_dir, paste0("simulation_diagnostics_new_thr1_3", sfx, ".parquet"))
 
 pct_levels  <- c("1%", "5%", "10%", "20%", "30%")
 dist_levels <- c("Normal", "T", "Laplace", "Gamma", "Chi-Square", "Weibull")
@@ -63,7 +67,7 @@ tail_type <- function(dist_name) {
 
 SHASH fit that records warnings, errors, convergence and degeneracy instead of stopping.
 
-```{r, eval = run_fits}
+```{r}
 classify_warning <- function(msg) {
   if (is.na(msg)) return("none")
   if (grepl("singular", msg, ignore.case = TRUE)) return("singular")
@@ -120,7 +124,7 @@ fit_shash_capture <- function(x, tail, method_init) {
 
 Runs iForest+, SHASH-i, SHASH-z and SHASH-50 on one dataset. Returns the per-observation flags; the per-fit diagnostics, including each method's final thresholds, go to `DIAG_STORE`.
 
-```{r, eval = run_fits}
+```{r}
 run_methods_new <- function(.x, .y) {
   x    <- unlist(.x$outlier_infused_values)
   n    <- length(x)

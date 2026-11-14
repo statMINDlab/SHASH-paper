@@ -21,9 +21,10 @@ library(ggthemes)
 library(vsgoftest)
 library(cowplot)
 library(ggpubr)
-library(rrobot) 
+library(rrobot)
+library(here)
 
-plot_dir <- "../plots"
+plot_dir <- here("plots")
 
 save_plot <- function(p, filename, subdir, width = 2, height = 2, ...) {
   path <- file.path(plot_dir, subdir)
