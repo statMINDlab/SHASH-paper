@@ -1,0 +1,9 @@
+"Dataset","Analysis","Stage","Number_of_ICs","Total_volumes","Flagged_volumes","Percent_flagged"
+"ABIDE1","All ICs","Before SHASH-i",29,193,42,21.8
+"ABIDE1","All ICs","After SHASH-i",29,193,41,21.2
+"ABIDE1","High-kurtosis ICs","Before SHASH-i",24,193,44,22.8
+"ABIDE1","High-kurtosis ICs","After SHASH-i",24,193,42,21.8
+"ABIDE2","All ICs","Before SHASH-i",24,145,13,9
+"ABIDE2","All ICs","After SHASH-i",24,145,29,20
+"ABIDE2","High-kurtosis ICs","Before SHASH-i",6,145,6,4.1
+"ABIDE2","High-kurtosis ICs","After SHASH-i",6,145,14,9.7
