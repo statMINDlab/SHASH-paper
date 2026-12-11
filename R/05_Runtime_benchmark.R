@@ -5,7 +5,7 @@ library(rrobot)
 library(cellWise)
 library(microbenchmark)
 
-n_sims <- as.integer(Sys.getenv("N_SIMS", "2"))
+n_sims <- 100
 
 dir.create("benchmark-results", showWarnings = FALSE)
 
@@ -229,3 +229,4 @@ capture.output(
 )
 
 print(summary)
+
