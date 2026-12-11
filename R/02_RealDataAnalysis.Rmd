@@ -248,7 +248,8 @@ for (var_name in names(topgear_vars)) {
   cat(cfg$label, "thresholds (upper, lower) | RewML:", round(thr$yj, 2),
       "| SHASH-z:", round(thr$z, 2), "| SHASH-i:", round(thr$i, 2), "\n")
 
-  yj_z <- as.numeric(res$YJ$Y[, 1])
+  #yj_z <- as.numeric(res$YJ$Y)
+  yj_z <- as.numeric(res$YJ$Y)
   panel <- function(values, out_idx, title, t) {
     build_plot_detected(values, out_idx, title,
                         threshold_label       = fmt_thr(t[1], cfg$round_thr),
@@ -292,7 +293,7 @@ for (var_name in names(hbk_vars)) {
 
   save_row_plot(
     list(build_plot_original(cfg$x, title = var_name, true_out_idx = cfg$true_out),
-         build_plot_true(as.numeric(res$YJ$Y[, 1]), cfg$true_out, "RewML Box-Cox/YJ"),
+         build_plot_true(as.numeric(res$YJ$Y), cfg$true_out, "RewML Box-Cox/YJ"),
          build_plot_true(res$SHASH.z$x_norm, cfg$true_out, "SHASH-z"),
          build_plot_true(res$SHASH.i$x_norm, cfg$true_out, "SHASH-i")),
     filepath = file.path(toy_dir, "HBK", paste0("HBK-", var_name, ".png"))
@@ -326,7 +327,7 @@ cat("Wood PC1 upper thresholds | RewML:", round(yj_cutoff(res_wood$YJ, 3), 2),
 
 save_row_plot(
   list(build_plot_original(wood_pc1, title = "PC1", true_out_idx = true_out_wood),
-       build_plot_true(as.numeric(res_wood$YJ$Y[, 1]), true_out_wood, "RewML Box-Cox/YJ"),
+       build_plot_true(as.numeric(res_wood$YJ$Y), true_out_wood, "RewML Box-Cox/YJ"),
        build_plot_true(res_wood$SHASH.z$x_norm, true_out_wood, "SHASH-z"),
        build_plot_true(res_wood$SHASH.i$x_norm, true_out_wood, "SHASH-i")),
   filepath = file.path(toy_dir, "Wood", "WoodPC1-TrueOutliers.png")
@@ -346,7 +347,7 @@ Flags per method, with true and false positives where the outliers are known.
 
 ```{r}
 summarize_detection <- function(label, res, tail, true_out_idx = NULL) {
-  flags <- list("RewML Box-Cox/YJ" = flag_by_tail(as.numeric(res$YJ$Y[, 1]), tail),
+  flags <- list("RewML Box-Cox/YJ" = flag_by_tail(as.numeric(res$YJ$Y), tail),
                 "SHASH-z"          = res$SHASH.z$out_idx,
                 "SHASH-i"          = res$SHASH.i$out_idx)
   cat("\n===", label, "===\n")
@@ -376,7 +377,7 @@ Top Gear: the five lightest flagged vehicles for Weight, and the most expensive 
 w_ok <- !is.na(TopGear$Weight)
 tg   <- TopGear[w_ok, ]
 res  <- topgear_results$Weight
-flag <- list("RewML"   = flag_by_tail(as.numeric(res$YJ$Y[, 1]), "both"),
+flag <- list("RewML"   = flag_by_tail(as.numeric(res$YJ$Y), "both"),
              "SHASH-z" = res$SHASH.z$out_idx,
              "SHASH-i" = res$SHASH.i$out_idx)
 
