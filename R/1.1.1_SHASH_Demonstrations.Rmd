@@ -84,7 +84,7 @@ param_tbl <- tibble(
   sigma = 1,
   nu    = c(0, 0, 0, -2, 2),
   tau   = c(10, 0.5, 1, 1, 1),
-  dist  = c("heavy-tailed", "light-tailed", "normal", "left-skewed", "right-skewed")
+  dist  = c( "light-tailed", "heavy-tailed", "normal", "left-skewed", "right-skewed")
 )
 
 df_dist_shapes <- param_tbl %>%
