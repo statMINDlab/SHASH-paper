@@ -5,7 +5,7 @@ library(rrobot)
 library(cellWise)
 library(microbenchmark)
 
-n_sims <- 100
+n_sims <- 1
 
 dir.create("benchmark-results", showWarnings = FALSE)
 
